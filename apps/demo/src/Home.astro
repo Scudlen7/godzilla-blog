@@ -1,0 +1,291 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+import Layout from "@sage/layouts/Layout.astro";
+import Socials from "@sage/components/Socials.astro";
+import { getAssetPath } from "@sage/utils/withBase";
+
+const locale = Astro.currentLocale ?? "zh-cn";
+const english = locale === "en";
+---
+
+<Layout
+  title={english ? "Godzilla Notes" : undefined}
+  description={
+    english ? "Scudlen’s study notes and experiments in tech." : undefined
+  }
+>
+  <main class="membrane" id="main-content" data-membrane>
+    <canvas aria-hidden="true"></canvas>
+    <div class="content">
+      <p class="badge" data-reveal>
+        <svg
+          width="44"
+          height="68"
+          viewBox="0 0 44 68"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <g id="membrane-laurel" fill="currentColor">
+            <path
+              d="M32 60C12 52 8 33 18 14"
+              fill="none"
+              stroke="currentColor"
+            />
+            <path d="M17 19Q14 10 25 5Q24 14 17 19M14 28Q6 22 9 13Q16 19 14 28M14 30Q16 20 25 21Q21 29 14 30M14 38Q4 36 3 26Q11 27 14 38M15 41Q13 32 23 29Q22 38 15 41M19 48Q8 48 5 39Q14 40 19 48M20 50Q17 42 26 36Q27 45 20 50M26 55Q16 58 10 50Q20 49 26 55M28 58Q22 50 30 44Q33 51 28 58" />
+          </g>
+        </svg>
+        {english ? "Scudlen’s personal blog" : "Scudlen 的个人博客"}
+        <svg width="44" height="68" viewBox="0 0 44 68" aria-hidden="true">
+          <use href="#membrane-laurel" />
+        </svg>
+      </p>
+      <h1 data-reveal>
+        {english ? "Godzilla " : "哥斯拉"}
+        <span>{english ? "Notes" : "笔记"}</span>
+      </h1>
+      <p class="subtitle" data-reveal>
+        {english
+          ? "Study notes, lessons from mistakes, and experiments in tech."
+          : "学习笔记、踩坑记录，还有一些好玩的技术实验。"}
+      </p>
+      <div class="actions" data-reveal>
+        <a class="primary" href={getRelativeLocaleUrl(locale, "blog")}>
+          {english ? "Enter the blog" : "进入博客"}
+        </a>
+        <a class="secondary" href={getRelativeLocaleUrl(locale, "about")}>
+          {english ? "About me" : "关于我"}
+        </a>
+      </div>
+      <div class="links" data-reveal>
+        <Socials rss={getAssetPath("rss.xml")} />
+        <a
+          lang={english ? "zh-CN" : "en"}
+          href={getRelativeLocaleUrl(english ? "zh-cn" : "en")}
+        >
+          {english ? "简体中文" : "English"}
+        </a>
+      </div>
+    </div>
+  </main>
+</Layout>
+
+<script>
+  import "./membrane";
+</script>
+
+<style>
+  @font-face {
+    font-family: Geist;
+    src: url("./fonts/geist-latin.woff2") format("woff2");
+    font-weight: 400 500;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Playfair Display";
+    src: url("./fonts/playfair-display-latin.woff2") format("woff2");
+    font-weight: 500;
+    font-display: swap;
+  }
+  :global(html:has(.membrane)),
+  :global(body:has(.membrane)) {
+    background: #08080a;
+    color-scheme: dark;
+    overflow-y: auto;
+  }
+  .membrane {
+    position: relative;
+    display: grid;
+    min-height: 100vh;
+    min-height: 100svh;
+    place-items: center;
+    overflow: hidden;
+    padding: 24px;
+    color: white;
+    font-family: Geist, system-ui, sans-serif;
+    --accent: #f5ebd2;
+  }
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .content {
+    position: relative;
+    width: 100%;
+    text-align: center;
+    pointer-events: none;
+  }
+  .content :global(a),
+  h1 span {
+    pointer-events: auto;
+  }
+  .content :global(a:focus-visible) {
+    outline: 2px solid #f5ebd2;
+    outline-offset: 4px;
+  }
+  .badge,
+  h1 {
+    font-family: "Playfair Display", var(--font-heading), serif;
+  }
+  .badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgb(255 255 255 / 65%);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+  .badge svg {
+    width: 36px;
+    height: 56px;
+    margin-right: -12px;
+    color: rgb(255 255 255 / 40%);
+  }
+  .badge svg:last-child {
+    margin-right: 0;
+    margin-left: -12px;
+    transform: scaleX(-1);
+  }
+  h1 {
+    margin-top: 28px;
+    font-size: clamp(3.2rem, 8vw, 6.5rem);
+    line-height: 1;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  h1 span {
+    color: rgb(255 255 255 / 46%);
+    transition: color 500ms;
+  }
+  h1 span:hover {
+    color: white;
+  }
+  .subtitle {
+    max-width: 24rem;
+    margin: 20px auto 0;
+    color: rgb(255 255 255 / 62%);
+    font-size: 14px;
+    line-height: 1.65;
+    text-wrap: balance;
+  }
+  .actions,
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+  .actions {
+    margin-top: 32px;
+  }
+  .actions a {
+    display: inline-grid;
+    min-height: 44px;
+    place-items: center;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    padding: 10px 28px;
+    font-size: 13px;
+    font-weight: 500;
+    transition:
+      background-color 180ms,
+      border-color 180ms,
+      color 180ms,
+      box-shadow 180ms,
+      transform 180ms;
+  }
+  .primary {
+    background: white;
+    color: #08080a;
+  }
+  .primary:hover {
+    box-shadow: 0 0 40px rgb(255 255 255 / 15%);
+    transform: scale(1.02);
+  }
+  .primary:active {
+    transform: scale(0.98);
+  }
+  .actions .secondary {
+    border-color: rgb(255 255 255 / 10%);
+    background: #18181b;
+    color: rgb(255 255 255 / 65%);
+  }
+  .actions .secondary:hover {
+    border-color: rgb(255 255 255 / 25%);
+    color: white;
+  }
+  .links {
+    margin-top: 36px;
+    color: rgb(255 255 255 / 62%);
+    font-size: 13px;
+  }
+  .links > a {
+    display: inline-grid;
+    min-height: 36px;
+    padding-inline: 4px;
+    place-items: center;
+  }
+  .links > a:hover {
+    color: white;
+  }
+  @media (min-width: 48rem) {
+    .badge {
+      font-size: 13px;
+    }
+    .badge svg {
+      width: 44px;
+      height: 68px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    canvas {
+      animation: canvas-in 2s cubic-bezier(0.65, 0, 0.35, 1) both;
+    }
+    [data-reveal] {
+      animation: reveal 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: 500ms;
+    }
+    [data-reveal]:nth-child(2) {
+      animation-delay: 630ms;
+    }
+    [data-reveal]:nth-child(3) {
+      animation-delay: 760ms;
+    }
+    [data-reveal]:nth-child(4) {
+      animation-delay: 890ms;
+    }
+    [data-reveal]:nth-child(5) {
+      animation-delay: 1020ms;
+    }
+    .content:has(a:focus-visible) [data-reveal] {
+      animation: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .actions a,
+    h1 span {
+      transition: none;
+    }
+    .primary:hover,
+    .primary:active {
+      transform: none;
+    }
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(30px) scale(0.94);
+      filter: blur(6px);
+    }
+  }
+  @keyframes canvas-in {
+    from {
+      opacity: 0;
+    }
+  }
+</style>

@@ -6,5 +6,7 @@ import sageConfig from "./sage.config";
 export default defineConfig({
   site: new URL(sageConfig.site.url).origin,
   base: new URL(sageConfig.site.url).pathname,
-  integrations: [astroSage(sageConfig)],
+  integrations: [
+    astroSage(sageConfig, new URL("./src/Home.astro", import.meta.url)),
+  ],
 });

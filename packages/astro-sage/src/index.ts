@@ -8,7 +8,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { createRequire } from "node:module";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type { AstroIntegration } from "astro";
 import { envField, fontProviders } from "astro/config";
@@ -163,7 +163,6 @@ const monoFont = (fallbacks: string[]) => ({
 });
 
 const ROUTES: Array<[pattern: string, entry: string]> = [
-  ["/", "routes/index.astro"],
   ["/404", "routes/404.astro"],
   ["/about", "routes/content-page.astro"],
   ["/contribute", "routes/content-page.astro"],
@@ -233,7 +232,10 @@ function invalidateStaleContentCache(
  * export default defineConfig({ integrations: [astroSage(sageConfig)] });
  * ```
  */
-export default function astroSage(config: SageConfig): AstroIntegration {
+export default function astroSage(
+  config: SageConfig,
+  landingPage?: URL
+): AstroIntegration {
   const face: SerifFace = config.typography?.serif ?? "newsreader";
   const virtualId = "virtual:astro-sage/user-config";
 
@@ -420,8 +422,15 @@ export default function astroSage(config: SageConfig): AstroIntegration {
           },
         });
 
-        for (const [pattern, entry] of ROUTES) {
-          const entrypoint = join(srcDir, entry);
+        const routes = landingPage
+          ? [
+              ["/", fileURLToPath(landingPage)],
+              ["/blog", "routes/index.astro"],
+              ...ROUTES,
+            ]
+          : [["/", "routes/index.astro"], ...ROUTES];
+        for (const [pattern, entry] of routes) {
+          const entrypoint = resolve(srcDir, entry);
           injectRoute({ pattern, entrypoint });
           if (config.site.lang === "zh-cn" && entry.endsWith(".astro")) {
             injectRoute({
