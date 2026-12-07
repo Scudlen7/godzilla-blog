@@ -37,6 +37,7 @@ test("网格响应指针或触摸，并遵循减少动态效果设置", async ({
   page,
   isMobile,
 }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const canvas = page.locator("[data-membrane] canvas");
   await expect(canvas).toBeVisible();
@@ -64,11 +65,28 @@ test("网格响应指针或触摸，并遵循减少动态效果设置", async ({
 
   await expect.poll(peakOpacity).toBeGreaterThan(0);
   const resting = await peakOpacity();
-  if (isMobile) await page.touchscreen.tap(x, y);
-  else await page.mouse.move(x, y);
-  await expect
-    .poll(peakOpacity, { intervals: [25, 50, 100] })
-    .toBeGreaterThan(resting + 15);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(canvas).toHaveCSS("animation-name", "canvas-in");
+  const touch = isMobile ? await page.context().newCDPSession(page) : undefined;
+  if (touch) {
+    await touch.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [{ x, y }],
+    });
+  } else {
+    await page.mouse.move(x, y);
+  }
+  try {
+    await expect
+      .poll(peakOpacity, { intervals: [25, 50, 100] })
+      .toBeGreaterThan(resting + 15);
+  } finally {
+    if (touch)
+      await touch.send("Input.dispatchTouchEvent", {
+        type: "touchEnd",
+        touchPoints: [],
+      });
+  }
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(canvas).toHaveCSS("animation-name", "none");
