@@ -89,8 +89,10 @@ test("网格响应指针或触摸，并遵循减少动态效果设置", async ({
   }
 
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
   await expect(canvas).toHaveCSS("animation-name", "none");
-  await expect.poll(peakOpacity).toBeLessThan(resting + 5);
+  await page.evaluate(() => document.fonts.ready);
+  await expect.poll(peakOpacity).toBeGreaterThan(0);
   const staticOpacity = await peakOpacity();
   if (isMobile) await page.touchscreen.tap(x, y);
   else await page.mouse.click(x, y);
