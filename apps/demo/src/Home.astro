@@ -3,6 +3,8 @@ import { getRelativeLocaleUrl } from "astro:i18n";
 import Layout from "@sage/layouts/Layout.astro";
 import Socials from "@sage/components/Socials.astro";
 import { getAssetPath } from "@sage/utils/withBase";
+import Laurel from "./Laurel.astro";
+import "./brand.css";
 
 const locale = Astro.currentLocale ?? "zh-cn";
 const english = locale === "en";
@@ -25,21 +27,14 @@ const english = locale === "en";
           fill="currentColor"
           aria-hidden="true"
         >
-          <g id="membrane-laurel" fill="currentColor">
-            <path
-              d="M32 60C12 52 8 33 18 14"
-              fill="none"
-              stroke="currentColor"
-            />
-            <path d="M17 19Q14 10 25 5Q24 14 17 19M14 28Q6 22 9 13Q16 19 14 28M14 30Q16 20 25 21Q21 29 14 30M14 38Q4 36 3 26Q11 27 14 38M15 41Q13 32 23 29Q22 38 15 41M19 48Q8 48 5 39Q14 40 19 48M20 50Q17 42 26 36Q27 45 20 50M26 55Q16 58 10 50Q20 49 26 55M28 58Q22 50 30 44Q33 51 28 58" />
-          </g>
+          <Laurel />
         </svg>
         {english ? "Scudlen’s personal blog" : "Scudlen 的个人博客"}
         <svg width="44" height="68" viewBox="0 0 44 68" aria-hidden="true">
           <use href="#membrane-laurel" />
         </svg>
       </p>
-      <h1 data-reveal>
+      <h1 class="site-name" data-reveal>
         {english ? "Godzilla " : "哥斯拉"}
         <span>{english ? "Notes" : "笔记"}</span>
       </h1>
@@ -74,18 +69,6 @@ const english = locale === "en";
 </script>
 
 <style>
-  @font-face {
-    font-family: Geist;
-    src: url("./fonts/geist-latin.woff2") format("woff2");
-    font-weight: 400 500;
-    font-display: swap;
-  }
-  @font-face {
-    font-family: "Playfair Display";
-    src: url("./fonts/playfair-display-latin.woff2") format("woff2");
-    font-weight: 500;
-    font-display: swap;
-  }
   :global(html:has(.membrane)),
   :global(body:has(.membrane)) {
     background: #08080a;
@@ -150,7 +133,7 @@ const english = locale === "en";
     transform: scaleX(-1);
   }
   h1 {
-    margin-top: 28px;
+    margin: 28px auto 0;
     font-size: clamp(3.2rem, 8vw, 6.5rem);
     line-height: 1;
     font-weight: 500;

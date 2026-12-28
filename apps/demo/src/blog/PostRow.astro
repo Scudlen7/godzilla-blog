@@ -1,0 +1,197 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import config from "@sage/config";
+import { useTranslations } from "@sage/i18n";
+import { getPostUrl } from "@sage/utils/getPostPaths";
+import { slugifyStr } from "@sage/utils/slugify";
+
+type Props = CollectionEntry<"posts">;
+const { id, filePath, data } = Astro.props;
+const locale = Astro.currentLocale ?? config.site.lang;
+const { modDatetime, pubDatetime, series, tags } = data;
+const date =
+  modDatetime && modDatetime > pubDatetime ? modDatetime : pubDatetime;
+const day = date.toLocaleDateString("sv-SE", {
+  timeZone: data.timezone ?? config.site.timezone,
+});
+const topics = series ? [series] : tags.slice(0, 2);
+const category = series ? "series" : "tags";
+---
+
+<li class="entry relative grid items-start border-b">
+  <div class="story">
+    <a class="block" href={getPostUrl(id, filePath, locale)}>
+      <h3 class="text-balance">{data.title}</h3>
+    </a>
+    <p class="text-muted-foreground mt-2.5 max-w-[47rem] text-pretty">
+      {data.description}
+    </p>
+  </div>
+  <div class="meta flex text-(--faint)">
+    <time class="tracking-[0.04em] tabular-nums" datetime={date.toISOString()}>
+      {date !== pubDatetime && (
+        <span lang={locale}>{useTranslations(locale).post.updatedAt} </span>
+      )}
+      {day.replaceAll("-", ".")}
+    </time>
+    <div class="tags flex flex-wrap items-center gap-x-[15px]">
+      {topics.map(topic => (
+        <a
+          class="relative z-1 inline-flex min-h-[26px] min-w-6 items-center"
+          href={getRelativeLocaleUrl(
+            locale,
+            `${category}/${slugifyStr(topic)}`
+          )}
+        >
+          {topic}
+        </a>
+      ))}
+    </div>
+  </div>
+  <svg
+    class="arrow pointer-events-none mt-1.5 justify-self-end text-(--faint)"
+    aria-hidden="true"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <path d="M5 19 19 5M5 5h14v14" />
+  </svg>
+</li>
+
+<style>
+  .entry {
+    grid-template-columns: 165px minmax(0, 1fr) 65px;
+    column-gap: 12px;
+    padding: 28px 0 29px;
+  }
+  .story {
+    grid-area: 1/2;
+  }
+  .story a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .story a:focus-visible {
+    outline: none;
+  }
+  .story a:focus-visible::after {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+  h3 {
+    font-size: 23px;
+    line-height: 1.4;
+    font-weight: 550;
+    letter-spacing: 0.008em;
+    text-autospace: normal;
+  }
+  p {
+    font-size: 15px;
+    line-height: 1.85;
+  }
+  .meta {
+    grid-area: 1/1;
+    padding-top: 5px;
+    flex-direction: column;
+    gap: 11px;
+    font-size: 14px;
+  }
+  .tags {
+    font-size: 13px;
+  }
+  .tags a + a::before {
+    content: "";
+    position: absolute;
+    left: -9px;
+    width: 2px;
+    height: 2px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .arrow {
+    width: 22px;
+    height: 22px;
+  }
+  .story:is(:hover, :focus-within) h3,
+  .story:is(:hover, :focus-within) ~ .arrow {
+    color: var(--accent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    h3,
+    .arrow {
+      transition:
+        color 180ms,
+        transform 250ms;
+    }
+    .story:is(:hover, :focus-within) ~ .arrow {
+      transform: translate(3px, -3px);
+    }
+  }
+  @media (max-width: 1100px) {
+    .entry {
+      grid-template-columns: 138px minmax(0, 1fr) 38px;
+    }
+    h3 {
+      font-size: 22px;
+    }
+  }
+  @media (max-width: 900px) {
+    .entry {
+      grid-template-columns: minmax(0, 1fr) 24px;
+      row-gap: 8px;
+      padding: 26px 0;
+    }
+    .story {
+      grid-area: 2/1;
+    }
+    .arrow {
+      grid-area: 2/2;
+    }
+    .meta {
+      grid-column: 1/-1;
+      flex-flow: row wrap;
+      align-items: center;
+      gap: 0 16px;
+      padding: 0;
+    }
+    .tags {
+      font-size: 12px;
+    }
+    p {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-right: -36px;
+    }
+  }
+  @media (max-width: 620px) {
+    .entry {
+      column-gap: 5px;
+      padding: 23px 0 25px;
+    }
+    .arrow {
+      width: 19px;
+      height: 19px;
+    }
+    p {
+      font-size: 14px;
+      line-height: 1.8;
+      margin: 9px -28px 0 0;
+    }
+    h3 {
+      font-size: 20px;
+      line-height: 1.55;
+    }
+    .meta {
+      font-size: 12px;
+      column-gap: 14px;
+    }
+  }
+</style>

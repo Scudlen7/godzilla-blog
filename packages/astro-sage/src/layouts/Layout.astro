@@ -8,6 +8,7 @@ import "@sage/styles/global.css";
 
 type Props = {
   title?: string;
+  defaultTheme?: "dark" | "light";
   description?: string;
   ogImage?: string;
   canonicalURL?: string;
@@ -53,6 +54,7 @@ const ogImageType = /\.jpe?g$/i.test(socialImageURL.pathname)
   dir={site.dir ?? "ltr"}
   lang={Astro.currentLocale ?? site.lang}
   class="overflow-y-scroll"
+  data-default-theme={Astro.props.defaultTheme}
 >
   <head>
     <meta charset="UTF-8" />
@@ -142,10 +144,13 @@ const ogImageType = /\.jpe?g$/i.test(socialImageURL.pathname)
         const prefersDark = window.matchMedia(
           "(prefers-color-scheme: dark)"
         ).matches;
-        const theme = stored ?? (prefersDark ? "dark" : "light");
-        const root = document.firstElementChild;
-        root?.setAttribute("data-theme", theme);
-        root?.classList.toggle("dark", theme === "dark");
+        const root = document.documentElement;
+        const theme =
+          stored ??
+          root.dataset.defaultTheme ??
+          (prefersDark ? "dark" : "light");
+        root.dataset.theme = theme;
+        root.classList.toggle("dark", theme === "dark");
         // Expose value so theme.ts can skip re-detection.
         window.__theme = { value: theme };
       })();

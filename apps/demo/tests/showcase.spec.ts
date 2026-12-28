@@ -113,3 +113,30 @@ test("在当前页面切换中英文界面", async ({ page }) => {
   await page.getByRole("link", { name: "简体中文", exact: true }).click();
   await expect(page.getByRole("heading", { name: "关于" })).toBeVisible();
 });
+
+test("博客目录保留主题、语言和标签入口", async ({ page, isMobile }) => {
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+  await page.goto("/blog/");
+  const theme = page.getByRole("button", { name: "切换主题" });
+  await expect(theme).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("main h1")).toHaveText("哥斯拉笔记");
+  await expect(page.locator("main h3").first()).toBeInViewport();
+  await theme.click();
+  await expect(theme).toHaveAttribute("aria-pressed", "false");
+  if (isMobile) {
+    const menu = page.locator("header summary");
+    await menu.click();
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeFocused();
+    await menu.click();
+  }
+  await page.getByRole("link", { name: "English" }).click();
+  await expect(page).toHaveURL(/\/en\/blog\/$/);
+  await expect(page.locator("main h1")).toHaveText("Godzilla Notes");
+  await expect(page.locator("#theme-btn")).toHaveAttribute(
+    "aria-pressed",
+    "false"
+  );
+  await page.locator('main a[href*="/tags/"]').first().click();
+  await expect(page).toHaveURL(/\/en\/tags\/[^/]+\/$/);
+});

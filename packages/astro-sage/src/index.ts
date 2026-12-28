@@ -234,7 +234,8 @@ function invalidateStaleContentCache(
  */
 export default function astroSage(
   config: SageConfig,
-  landingPage?: URL
+  landingPage?: URL,
+  blogPage?: URL
 ): AstroIntegration {
   const face: SerifFace = config.typography?.serif ?? "newsreader";
   const virtualId = "virtual:astro-sage/user-config";
@@ -425,7 +426,10 @@ export default function astroSage(
         const routes = landingPage
           ? [
               ["/", fileURLToPath(landingPage)],
-              ["/blog", "routes/index.astro"],
+              [
+                "/blog",
+                blogPage ? fileURLToPath(blogPage) : "routes/index.astro",
+              ],
               ...ROUTES,
             ]
           : [["/", "routes/index.astro"], ...ROUTES];

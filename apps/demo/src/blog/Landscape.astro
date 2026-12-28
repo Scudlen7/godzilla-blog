@@ -1,0 +1,190 @@
+<section class="landscape" aria-labelledby="site-name">
+  <div class="art" aria-hidden="true">
+    <div class="sky">
+      <div class="moon"></div>
+    </div>
+  </div>
+  <div class="masthead">
+    <slot />
+  </div>
+</section>
+
+<script>
+  const landscape = document.querySelector<HTMLElement>(".landscape")!;
+  const art = landscape.querySelector<HTMLElement>(".art")!;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  landscape.addEventListener("pointermove", event => {
+    if (event.pointerType === "touch" || reduced.matches) return;
+    const { left, top, width, height } = landscape.getBoundingClientRect();
+    art.style.setProperty(
+      "--dx",
+      `${(0.5 - (event.clientX - left) / width) * 20}px`
+    );
+    art.style.setProperty(
+      "--dy",
+      `${(0.5 - (event.clientY - top) / height) * 10}px`
+    );
+  });
+  function reset() {
+    art.style.removeProperty("--dx");
+    art.style.removeProperty("--dy");
+  }
+  landscape.addEventListener("pointerleave", reset);
+  reduced.addEventListener("change", reset);
+</script>
+
+<style>
+  .landscape {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+  }
+
+  .masthead {
+    display: grid;
+    justify-items: start;
+    align-items: center;
+    width: var(--frame);
+    min-height: clamp(275px, 23vw, 326px);
+    padding-block: 36px;
+    margin-inline: auto;
+  }
+
+  .art {
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+    left: max(32%, 50% - 230px);
+    width: min(74%, 1210px);
+    top: 0;
+    height: 100%;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black 29%,
+      black 81%,
+      transparent
+    );
+  }
+
+  .sky,
+  .sky::before,
+  .art::after {
+    position: absolute;
+    inset: 0;
+  }
+
+  .sky {
+    mask-image: linear-gradient(to bottom, transparent, black 5%);
+  }
+
+  .sky::before {
+    content: "";
+    background: var(--ridge);
+    mask: url("./sky.webp") center / 100% 100% no-repeat;
+  }
+
+  .art::after {
+    content: "";
+    background: var(--ridge);
+    mask: url("./peaks.webp") center / 100% 100% no-repeat;
+  }
+
+  .moon {
+    position: absolute;
+    left: 50%;
+    top: 26.5%;
+    translate: -50% -50%;
+    aspect-ratio: 1;
+    height: 23.8%;
+    border-radius: 50%;
+    background:
+      url("./grain.webp") center / cover,
+      linear-gradient(#fff8e4, #d5bd8d);
+  }
+
+  .moon::before {
+    content: "";
+    position: absolute;
+    inset: -130%;
+    background: radial-gradient(
+      closest-side,
+      #ffeac431,
+      #f6d79c0c 47%,
+      transparent
+    );
+    z-index: -1;
+  }
+
+  :global([data-theme="light"]) .moon {
+    background-image: url("./grain.webp"), linear-gradient(#b97942, #e2b572);
+  }
+
+  :global([data-theme="light"]) .moon::before {
+    background: radial-gradient(
+      closest-side,
+      #db98534d,
+      #f2c88e19 47%,
+      transparent
+    );
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sky,
+    .art::after {
+      transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .sky {
+      transform: translate(calc(var(--dx, 0px) / 4), calc(var(--dy, 0px) / 4));
+    }
+    .art::after {
+      transform: translate(var(--dx, 0px), var(--dy, 0px));
+    }
+  }
+
+  @media (max-width: 900px) {
+    .art {
+      left: 37%;
+      width: 76%;
+    }
+  }
+  @media (max-width: 760px) {
+    .masthead {
+      min-height: 270px;
+    }
+  }
+  @media (max-width: 620px) {
+    .masthead {
+      min-height: 314px;
+      padding: 36px 0 0;
+      align-items: start;
+    }
+    .art {
+      left: -6%;
+      width: 118%;
+      height: 57%;
+      top: auto;
+      bottom: 0;
+      mask-image: linear-gradient(
+        to right,
+        transparent,
+        black 43%,
+        black 95%,
+        transparent
+      );
+    }
+    .moon {
+      left: 64.4%;
+      top: 17%;
+    }
+    :lang(en).masthead {
+      min-height: 336px;
+    }
+  }
+  @media (max-width: 370px) {
+    .masthead {
+      min-height: 290px;
+      padding-top: 32px;
+    }
+  }
+</style>

@@ -66,7 +66,11 @@ document.addEventListener("astro:before-swap", event => {
 window
   .matchMedia("(prefers-color-scheme: dark)")
   .addEventListener("change", ({ matches }) => {
-    if (localStorage.getItem(THEME_KEY)) return;
+    if (
+      localStorage.getItem(THEME_KEY) ||
+      document.documentElement.dataset.defaultTheme
+    )
+      return;
     themeValue = matches ? DARK : LIGHT;
     reflect();
   });

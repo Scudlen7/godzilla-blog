@@ -7,6 +7,10 @@ export default defineConfig({
   site: new URL(sageConfig.site.url).origin,
   base: new URL(sageConfig.site.url).pathname,
   integrations: [
-    astroSage(sageConfig, new URL("./src/Home.astro", import.meta.url)),
+    astroSage(
+      sageConfig,
+      new URL("./src/Home.astro", import.meta.url),
+      new URL("./src/Blog.astro", import.meta.url)
+    ),
   ],
 });
