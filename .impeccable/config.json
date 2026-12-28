@@ -1,0 +1,18 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "geist",
+        "files": [
+          "apps/demo/src/Home.astro",
+          "apps/demo/src/brand.css"
+        ],
+        "createdAt": "2026-12-28T14:11:00.281Z",
+        "reason": "Jarvis: 改版前的首页已使用本地 Geist 作为拉丁界面字体。将原字体声明移至 brand.css 以保持首页与博客目录一致，标题沿用 Playfair Display 和中文衬线字体。"
+      }
+    ]
+  }
+}
