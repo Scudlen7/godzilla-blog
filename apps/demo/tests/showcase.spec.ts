@@ -251,8 +251,84 @@ test("阅读页可以直接读完整段提示词并跳到指定章节", async ({
     );
   }
   await toc.getByRole("link").nth(1).click();
-  await expect(page.locator("#article h2").nth(1)).toBeInViewport();
+  const heading = page.locator("#article h2").nth(1);
+  await expect(heading).toBeInViewport();
+  const header = page.locator(".journal-header");
+  await expect(header).toBeInViewport({ ratio: 1 });
+  const bottom = await header.evaluate(el => el.getBoundingClientRect().bottom);
+  expect((await heading.boundingBox())!.y).toBeGreaterThan(bottom);
+  if (!isMobile) expect((await toc.boundingBox())!.y).toBeGreaterThan(bottom);
+  const position = await page.evaluate(() => window.scrollY);
+  await header.locator("#theme-btn").focus();
+  if (isMobile) {
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Enter");
+    await expect(header.locator("details")).toHaveAttribute("open");
+    await page.keyboard.press("Escape");
+  }
+  expect(await page.evaluate(() => window.scrollY)).toBe(position);
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth)
   ).toBeLessThanOrEqual(page.viewportSize()!.width);
+
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(header).toBeInViewport({ ratio: 1 });
+  if (isMobile) await header.locator("summary").click();
+  await header.getByRole("link", { name: "标签" }).click();
+  await expect(page).toHaveURL("/tags/");
+});
+
+test("阅读进度跟随正文，并遵循减少动态效果设置", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/posts/ai-in-2026/");
+  const progress = () =>
+    page.locator(".journal-masthead").evaluate(el => {
+      const style = getComputedStyle(el, "::after");
+      return style.transform === "none"
+        ? null
+        : new DOMMatrix(style.transform).a;
+    });
+  await expect.poll(progress).toBe(0);
+  await page
+    .locator("#article")
+    .evaluate(el =>
+      el.scrollIntoView({ block: "center", behavior: "instant" })
+    );
+  await expect.poll(progress).toBeCloseTo(0.5, 1);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect.poll(progress).toBeNull();
+});
+
+test("项目页按顺序链接六个仓库，中英文均可从导航进入", async ({
+  page,
+  isMobile,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const header = page.locator(".journal-header");
+  const repositories = [
+    "AIGeoGebra",
+    "How-To-Live-Better",
+    "ruiping-ai",
+    "personal-homepage-template",
+    "Chaoxing-Father",
+    "pathlab-ai-workflow",
+  ];
+  for (const [prefix, title] of [
+    ["/", "项目"],
+    ["/en/", "Projects"],
+  ]) {
+    await page.goto(`${prefix}blog/`);
+    if (isMobile) await header.locator("summary").click();
+    await header.getByRole("link", { name: title, exact: true }).click();
+    await expect(page).toHaveURL(`${prefix}projects/`);
+    await expect(page.locator("h1")).toHaveText(title);
+    await expect(header.locator(".desktop-nav [aria-current]")).toHaveText(
+      title
+    );
+    expect(
+      await page
+        .locator('main a[href^="https://github.com/Scudlen7/"]')
+        .evaluateAll(links => links.map(link => link.getAttribute("href")))
+    ).toEqual(repositories.map(name => `https://github.com/Scudlen7/${name}`));
+  }
 });

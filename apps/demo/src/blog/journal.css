@@ -36,6 +36,14 @@ html:has(.journal-header) {
     sans-serif;
   --font-ui: var(--font-body);
   --frame: min(1080px, 86%);
+  --nav-height: 56px;
+}
+
+/* Root scroll padding would scroll the page when a pinned control gets focus. */
+#main-content,
+#main-content :is([id], :focus),
+body > footer :focus {
+  scroll-margin-block-start: calc(var(--nav-height) + 1.5rem);
 }
 
 body:has(.journal-header) {
@@ -92,6 +100,7 @@ body > footer svg {
 @media (max-width: 760px) {
   html:has(.journal-header) {
     --frame: calc(100% - 44px);
+    --nav-height: 52px;
   }
 }
 @media (max-width: 620px) {

@@ -1,0 +1,295 @@
+---
+import Layout from "@sage/layouts/Layout.astro";
+import Header from "@sage/components/Header.astro";
+import Footer from "@sage/components/Footer.astro";
+import IconGitHub from "@sage/assets/icons/socials/github.svg";
+import IconArrowRight from "@sage/assets/icons/IconArrowRight.svg";
+import config from "@sage/config";
+import classroom from "../../blog/geogebra.webp";
+
+export function getStaticPaths() {
+  return [{ params: { locale: undefined } }, { params: { locale: "en" } }];
+}
+
+const en = Astro.currentLocale === "en";
+const title = en ? "Projects" : "项目";
+const owner = "Scudlen7";
+const github = `https://github.com/${owner}`;
+const projects = [
+  {
+    repo: "AIGeoGebra",
+    name: "AI GeoGebra",
+    stack: "SolidJS · TypeScript · AI SDK",
+    demo: "https://47.123.3.22/",
+    description: en
+      ? "Describe a problem in Chinese and the assistant draws it in GeoGebra. Drag point P along the semicircle. Does the angle at P stay at 90°?"
+      : "用中文把题目告诉 AI，它就能在 GeoGebra 里作图。比如，AB 是直径，沿半圆拖动点 P，∠APB 还是直角吗？",
+    detail: en
+      ? "The first attempt stopped before it could measure the angle. The assistant reused the circle and points, drew the missing triangle and read 90° from the board."
+      : "第一次作图时，一条命令报错，画板跳过了测角这一步。AI 用已有的圆和点补画了三角形，这才量出 90°。",
+  },
+  {
+    repo: "How-To-Live-Better",
+    name: en ? "How to Live Better" : "高性价比人生指南",
+    stack: "HTML · GitHub Pages",
+    demo: "https://scudlen7.github.io/How-To-Live-Better/",
+    description: en
+      ? "A searchable guide to everyday decisions. Filter by money, time or effort, then check the evidence and sources behind each suggestion."
+      : "一条生活建议要花多少钱、占多少时间、需要多少毅力？可以按这三个条件筛选，再翻看每条建议的证据等级和原始出处。",
+    upstream: "https://github.com/eternity4719/HowToLiveBetter",
+  },
+  {
+    repo: "ruiping-ai",
+    name: en ? "Ruiping AI" : "睿评 AI",
+    stack: "React · tRPC · PostgreSQL",
+    description: en
+      ? "Teachers and parents can trace mistakes to specific concepts and generate follow-up exercises. A database-backed queue keeps grading jobs recoverable across restarts."
+      : "老师和家长上传作业后，可以从错题查到薄弱知识点，再出几道针对性的练习。批改任务存在数据库里，服务重启后还能接着处理。",
+  },
+  {
+    repo: "personal-homepage-template",
+    name: en ? "Personal Homepage Template" : "个人主页模板",
+    stack: "Next.js · TypeScript · WebGL2",
+    description: en
+      ? "A portfolio and blog template that exports static pages in English and both Chinese scripts. The glass effect falls back to CSS on devices without WebGL2."
+      : "一套作品集和博客模板，一次构建就能导出简中、繁中和英文三个版本。支持 WebGL2 的设备能看到玻璃折射效果，其他设备用 CSS 渲染。",
+  },
+  {
+    repo: "Chaoxing-Father",
+    name: en ? "Chaoxing Father" : "超星严父",
+    stack: "JavaScript · Manifest V3",
+    description: en
+      ? "An Edge extension for discussing course questions with AI where permitted. It reads questions locally and lets you review what goes to the model. Submission stays manual."
+      : "在允许使用辅助工具的课程里，可以打开 Edge 侧栏，和 AI 讨论学习通里的题目。扩展在本地提取题目，发送前能预览内容，提交由自己决定。",
+  },
+  {
+    repo: "pathlab-ai-workflow",
+    name: "PathLab",
+    stack: "React · TypeScript · GitHub Actions",
+    demo: "https://scudlen7.github.io/pathlab-ai-workflow/",
+    description: en
+      ? "Draw a patch of mud on a grid and race two pathfinding algorithms. Compare step count with travel cost, then share the same map with a single link."
+      : "在网格上铺一片泥地，让两种寻路算法同屏跑一遍。步数最少的路线，代价也最低吗？地图保存在网址里，复制链接就能复现这场比赛。",
+  },
+];
+---
+
+<Layout
+  title={`${title} | ${en ? "Godzilla Notes" : config.site.title}`}
+  description={
+    en
+      ? "Six projects selected by Scudlen, with demos and links to their GitHub repositories."
+      : "Scudlen 选出的六个项目，附在线演示和 GitHub 仓库。"
+  }
+>
+  <Header />
+  <main id="main-content">
+    <div class="flex items-center justify-between">
+      <h1>{title}</h1>
+      <a href={github}>
+        <IconGitHub aria-hidden="true" />
+        {owner}
+      </a>
+    </div>
+    {projects.map(
+      ({ repo, name, stack, demo, description, detail, upstream }) => (
+        <section class:list={{ featured: detail }}>
+          <div class="name">
+            <h2>{name}</h2>
+            <p>{stack}</p>
+          </div>
+          <div class="description">
+            <p>{description}</p>
+            {detail && <p>{detail}</p>}
+            {upstream && (
+              <a href={upstream}>
+                {en ? "Forked from eternity4719" : "Fork 自 eternity4719"}
+                <IconArrowRight aria-hidden="true" />
+              </a>
+            )}
+          </div>
+          <div class="actions">
+            {demo && (
+              <a
+                class="demo"
+                href={demo}
+                aria-label={en ? `Try it · ${name}` : `在线体验${name}`}
+              >
+                {en ? "Try it" : "在线体验"}
+                <IconArrowRight aria-hidden="true" />
+              </a>
+            )}
+            <a
+              href={`${github}/${repo}`}
+              aria-label={`GitHub · ${repo}`}
+              title={repo}
+            >
+              <IconGitHub aria-hidden="true" />
+              GitHub
+            </a>
+          </div>
+          {detail && (
+            <a class="preview" href={demo} tabindex="-1">
+              <img
+                src={classroom.src}
+                width={classroom.width}
+                height={classroom.height}
+                alt={
+                  en
+                    ? "AI GeoGebra classroom demo showing a 90° angle at P and angles of 29° and 61° at the ends of the diameter."
+                    : "AI GeoGebra 课堂演示中，点 P 处的角是 90°，直径两端的角分别是 29° 和 61°。"
+                }
+              />
+            </a>
+          )}
+        </section>
+      )
+    )}
+  </main>
+  <Footer />
+</Layout>
+
+<style>
+  main {
+    width: var(--frame);
+    margin: clamp(32px, 4vw, 56px) auto 0;
+  }
+  h1,
+  h2 {
+    font-weight: 550;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+  h1 {
+    font-size: clamp(32px, 4vw, 46px);
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+    color: var(--fg-muted);
+    font-size: 14px;
+  }
+  a :global(svg) {
+    width: 18px;
+    height: 18px;
+    stroke-width: 1.65;
+  }
+  a :global(.icon-tabler-arrow-right) {
+    rotate: -45deg;
+  }
+  section {
+    display: grid;
+    grid-template-columns: 25% 1fr 180px;
+    column-gap: 3%;
+    padding-block: 32px;
+    border-bottom: 1px solid var(--border);
+  }
+  h2 {
+    font-size: 23px;
+  }
+  .name p {
+    margin-top: 9px;
+    color: var(--faint);
+    font-size: 13px;
+  }
+  .description {
+    font-size: 15px;
+    line-height: 1.85;
+    color: var(--fg-muted);
+    text-wrap: pretty;
+  }
+  .description a {
+    min-height: 32px;
+    font-size: 13px;
+    color: var(--faint);
+  }
+  .actions {
+    display: flex;
+    align-self: start;
+    justify-content: flex-end;
+    gap: 22px;
+  }
+  .demo {
+    color: var(--accent);
+    gap: 3px;
+  }
+  .featured {
+    grid-template-columns: 1fr 52%;
+    column-gap: 6%;
+    align-items: center;
+    padding-block: 32px 48px;
+  }
+  .featured h2 {
+    font-size: clamp(29px, 3vw, 40px);
+    letter-spacing: -0.02em;
+  }
+  .featured .name {
+    align-self: end;
+  }
+  .featured .description {
+    margin-block: 20px 10px;
+    font-size: 16px;
+  }
+  .featured .description p + p {
+    margin-top: 12px;
+  }
+  .featured .actions {
+    justify-content: flex-start;
+  }
+  .preview {
+    grid-area: 1 / 2 / 4;
+  }
+  .preview img {
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+  }
+  @media (max-width: 1050px) {
+    section:not(.featured) {
+      grid-template-columns: 32% 1fr;
+    }
+    .actions {
+      grid-column: 2;
+      justify-content: flex-start;
+      margin-top: 6px;
+    }
+    .featured {
+      grid-template-columns: 1fr 48%;
+      column-gap: 4%;
+    }
+    .featured .actions {
+      grid-column: 1;
+    }
+  }
+  @media (max-width: 800px) {
+    section:not(.featured) {
+      display: block;
+    }
+    section,
+    .featured {
+      padding-block: 26px 18px;
+    }
+    .featured {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .featured .name {
+      align-self: auto;
+    }
+    .preview {
+      order: -1;
+      margin-bottom: 24px;
+    }
+    .description,
+    .featured .description {
+      margin-block: 12px 0;
+      font-size: 15px;
+    }
+    .name p {
+      margin-top: 6px;
+    }
+  }
+</style>

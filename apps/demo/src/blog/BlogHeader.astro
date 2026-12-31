@@ -31,6 +31,7 @@ const hasSeries =
 const links = [
   { path: "blog", label: english ? "Blog" : "博客" },
   { path: "posts", label: t.nav.posts },
+  { path: "projects", label: english ? "Projects" : "项目" },
   ...(hasSeries ? [{ path: "series", label: t.nav.series }] : []),
   { path: "tags", label: t.nav.tags },
   ...(features.showArchives
@@ -53,73 +54,75 @@ const languageUrl =
 >
   {t.a11y.skipToContent}
 </a>
-<header class="journal-header relative z-10 mx-auto flex items-center justify-between border-b">
-  <a
-    class="brand flex items-center"
-    href={getRelativeLocaleUrl(locale, "")}
-    aria-label={`${site.author} · ${t.nav.home}`}
-  >
-    <svg viewBox="0 0 84 68" fill="currentColor" aria-hidden="true">
-      <Laurel />
-      <use href="#membrane-laurel" transform="translate(84 0) scale(-1 1)" />
-      <path d="M42 14 Q43 30 56 32 Q43 33 42 50 Q40 34 28 32 Q40 30 42 14Z" />
-    </svg>
-    {site.author}
-  </a>
-  <nav class="desktop-nav" aria-label={english ? "Main" : "主导航"}>
-    {links.map(({ path, label }) => (
-      <a
-        href={getRelativeLocaleUrl(locale, path)}
-        aria-current={path === section ? current : undefined}
-      >
-        {label}
-      </a>
-    ))}
-  </nav>
-  <div class="tools flex items-center">
-    {features.search && (
-      <a
-        class="tool"
-        href={getRelativeLocaleUrl(locale, "search")}
-        aria-label={t.nav.search}
-        title={t.nav.search}
-      >
-        <IconSearch aria-hidden="true" />
-      </a>
-    )}
-    <ThemeToggle />
+<div class="journal-masthead sticky z-10 grid flex-none items-center">
+  <header class="journal-header sticky top-0 mx-auto flex items-center justify-between">
     <a
-      class="language"
-      data-language-switch
-      lang={alternate}
-      href={languageUrl}
+      class="brand flex items-center"
+      href={getRelativeLocaleUrl(locale, "")}
+      aria-label={`${site.author} · ${t.nav.home}`}
     >
-      {languageLabel}
+      <svg viewBox="0 0 84 68" fill="currentColor" aria-hidden="true">
+        <Laurel />
+        <use href="#membrane-laurel" transform="translate(84 0) scale(-1 1)" />
+        <path d="M42 14 Q43 30 56 32 Q43 33 42 50 Q40 34 28 32 Q40 30 42 14Z" />
+      </svg>
+      {site.author}
     </a>
-    <details>
-      <summary
-        class="tool"
-        aria-label={english ? "Navigation menu" : "导航菜单"}
-      >
-        <IconMenu class="open-menu" aria-hidden="true" />
-        <IconX class="close-menu" aria-hidden="true" />
-      </summary>
-      <nav aria-label={english ? "Mobile navigation" : "移动导航"}>
-        {links.map(({ path, label }) => (
-          <a
-            href={getRelativeLocaleUrl(locale, path)}
-            aria-current={path === section ? current : undefined}
-          >
-            {label}
-          </a>
-        ))}
-        <a data-language-switch lang={alternate} href={languageUrl}>
-          {languageLabel}
+    <nav class="desktop-nav" aria-label={english ? "Main" : "主导航"}>
+      {links.map(({ path, label }) => (
+        <a
+          href={getRelativeLocaleUrl(locale, path)}
+          aria-current={path === section ? current : undefined}
+        >
+          {label}
         </a>
-      </nav>
-    </details>
-  </div>
-</header>
+      ))}
+    </nav>
+    <div class="tools flex items-center">
+      {features.search && (
+        <a
+          class="tool"
+          href={getRelativeLocaleUrl(locale, "search")}
+          aria-label={t.nav.search}
+          title={t.nav.search}
+        >
+          <IconSearch aria-hidden="true" />
+        </a>
+      )}
+      <ThemeToggle />
+      <a
+        class="language"
+        data-language-switch
+        lang={alternate}
+        href={languageUrl}
+      >
+        {languageLabel}
+      </a>
+      <details>
+        <summary
+          class="tool"
+          aria-label={english ? "Navigation menu" : "导航菜单"}
+        >
+          <IconMenu class="open-menu" aria-hidden="true" />
+          <IconX class="close-menu" aria-hidden="true" />
+        </summary>
+        <nav aria-label={english ? "Mobile navigation" : "移动导航"}>
+          {links.map(({ path, label }) => (
+            <a
+              href={getRelativeLocaleUrl(locale, path)}
+              aria-current={path === section ? current : undefined}
+            >
+              {label}
+            </a>
+          ))}
+          <a data-language-switch lang={alternate} href={languageUrl}>
+            {languageLabel}
+          </a>
+        </nav>
+      </details>
+    </div>
+  </header>
+</div>
 
 <script>
   const menu = document.querySelector<HTMLDetailsElement>(".tools details")!;
@@ -139,6 +142,9 @@ const languageUrl =
   }
   document.addEventListener("click", closeOutside);
   document.addEventListener("focusin", closeOutside);
+  window.addEventListener("pagehide", () => {
+    menu.open = false;
+  });
   for (const link of document.querySelectorAll<HTMLAnchorElement>(
     "[data-language-switch]"
   )) {
@@ -150,8 +156,28 @@ const languageUrl =
 </script>
 
 <style>
+  /* The outer spacing scrolls away while the controls stay pinned. */
+  .journal-masthead {
+    --expanded-height: 84px;
+    height: var(--expanded-height);
+    top: calc(var(--nav-height) - var(--expanded-height));
+    background: var(--bg);
+    box-shadow: 0 7px 7px -2px var(--bg);
+  }
+  .journal-masthead::before,
+  .journal-masthead::after {
+    position: absolute;
+    inset: auto 0 0;
+    margin-inline: auto;
+    width: var(--frame);
+    height: 1px;
+  }
+  .journal-masthead::before {
+    content: "";
+    background: var(--border);
+  }
   header {
-    height: 84px;
+    height: var(--nav-height);
     width: var(--frame);
     font-size: 14px;
     color: var(--fg-muted);
@@ -162,6 +188,9 @@ const languageUrl =
     align-items: center;
     justify-content: center;
     min-height: 44px;
+  }
+  .journal-header :global(:focus-visible) {
+    outline-offset: 1px;
   }
   .brand {
     font:
@@ -180,17 +209,20 @@ const languageUrl =
     left: 50%;
     translate: -50%;
     display: flex;
-    gap: clamp(20px, 5vw - 32px, 34px);
+    gap: clamp(4px, 5vw - 48px, 18px);
     white-space: nowrap;
   }
-  .desktop-nav [aria-current] {
+  .desktop-nav a {
+    padding-inline: 8px;
+  }
+  nav [aria-current] {
     position: relative;
     color: var(--fg);
   }
-  .desktop-nav [aria-current]::after {
+  nav [aria-current]::after {
     content: "";
     position: absolute;
-    inset: auto 3px 0;
+    inset: auto 11px 4px;
     height: 1.5px;
     background: var(--accent);
   }
@@ -217,6 +249,11 @@ const languageUrl =
     display: none;
   }
   @media (max-width: 900px) {
+    .desktop-nav {
+      position: static;
+      translate: none;
+      gap: 0;
+    }
     .brand {
       font-size: 23px;
       gap: 6px;
@@ -226,8 +263,8 @@ const languageUrl =
     }
   }
   @media (max-width: 760px) {
-    header {
-      height: 68px;
+    .journal-masthead {
+      --expanded-height: 68px;
     }
     .brand {
       font-size: 21px;
@@ -241,40 +278,32 @@ const languageUrl =
     }
     summary.tool {
       list-style: none;
-      width: 40px;
       padding-left: 6px;
     }
     summary::-webkit-details-marker {
       display: none;
     }
     details nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       position: absolute;
-      top: calc(100% + 6px);
-      right: 0;
-      width: 185px;
-      border-radius: 12px;
+      top: 100%;
+      right: 50%;
+      translate: 50%;
+      width: 100cqw;
       background: var(--bg);
-      border: 1px solid var(--border);
-      padding: 6px 18px;
-      max-height: calc(100svh - 85px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px calc((100cqw - 100%) / 2) 6px;
+      max-height: calc(100svh - 68px);
       overflow: auto;
-    }
-    details nav a {
-      display: flex;
-      justify-content: flex-start;
-    }
-    details [aria-current] {
-      color: var(--accent);
+      overscroll-behavior: contain;
     }
     details [aria-current]::after {
-      content: "";
-      width: 5px;
-      height: 5px;
-      background: currentColor;
-      border-radius: 50%;
-      margin-left: auto;
+      inset-inline: calc(50% - 11px);
     }
     details [data-language-switch] {
+      grid-column: 1 / -1;
+      margin-top: 8px;
       border-top: 1px solid var(--border);
     }
   }
