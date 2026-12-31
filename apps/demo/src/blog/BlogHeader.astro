@@ -1,18 +1,15 @@
 ---
 import { getCollection } from "astro:content";
 import { postFilter } from "@sage/utils/postFilter";
-import { stripBase, stripLocale } from "@sage/utils/withBase";
+import { getAssetPath, stripBase, stripLocale } from "@sage/utils/withBase";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import config from "@sage/config";
 import { useTranslations } from "@sage/i18n";
 import IconSearch from "@sage/assets/icons/IconSearch.svg";
-import IconSun from "@sage/assets/icons/IconSunHigh.svg";
-import IconMoon from "@sage/assets/icons/IconMoon.svg";
 import IconMenu from "@sage/assets/icons/IconMenuDeep.svg";
 import IconX from "@sage/assets/icons/IconX.svg";
 import Laurel from "../Laurel.astro";
-import "../brand.css";
-import "./journal.css";
+import ThemeToggle from "../ThemeToggle.astro";
 
 interface Props {
   hasSeries?: boolean;
@@ -24,7 +21,8 @@ const english = locale === "en";
 const t = useTranslations(locale);
 const currentPath = stripLocale(stripBase(Astro.url.pathname), locale).slice(1);
 const section = currentPath.split("/")[0];
-const current = section === "blog" ? "page" : "location";
+const current =
+  currentPath.replace(/\/$/, "") === section ? "page" : "location";
 const hasSeries =
   Astro.props.hasSeries ??
   (await getCollection("posts")).some(
@@ -42,7 +40,10 @@ const links = [
 ];
 const alternate = english ? "zh-cn" : "en";
 const languageLabel = english ? "简体中文" : "English";
-const languageUrl = getRelativeLocaleUrl(alternate, currentPath);
+const languageUrl =
+  english && section === "404"
+    ? getAssetPath("404.html")
+    : getRelativeLocaleUrl(alternate, currentPath);
 ---
 
 <a
@@ -86,18 +87,7 @@ const languageUrl = getRelativeLocaleUrl(alternate, currentPath);
         <IconSearch aria-hidden="true" />
       </a>
     )}
-    {features.lightAndDarkMode && (
-      <button
-        type="button"
-        class="tool"
-        id="theme-btn"
-        aria-label={t.a11y.toggleTheme}
-        title={t.a11y.toggleTheme}
-      >
-        <IconSun class="hidden dark:block" aria-hidden="true" />
-        <IconMoon class="dark:hidden" aria-hidden="true" />
-      </button>
-    )}
+    <ThemeToggle />
     <a
       class="language"
       data-language-switch

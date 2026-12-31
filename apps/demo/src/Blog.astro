@@ -34,7 +34,6 @@ const github = config.socials.find(link => link.name === "github");
 <Layout
   title={`${english ? "Godzilla Notes" : site.title} · ${site.author}`}
   description={english ? home.introEn : site.description}
-  defaultTheme="dark"
 >
   <link
     slot="head"
@@ -93,7 +92,7 @@ const github = config.socials.find(link => link.name === "github");
       ))}
     </div>
   </main>
-  <Footer class="journal-footer" />
+  <Footer />
 </Layout>
 
 <style>

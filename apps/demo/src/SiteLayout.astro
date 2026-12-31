@@ -1,0 +1,13 @@
+---
+import type { ComponentProps } from "astro/types";
+import Layout from "astro-sage/layouts/Layout.astro";
+import "./brand.css";
+import "./blog/journal.css";
+
+type Props = ComponentProps<typeof Layout>;
+---
+
+<Layout {...Astro.props} defaultTheme="dark">
+  <slot name="head" slot="head" />
+  <slot />
+</Layout>

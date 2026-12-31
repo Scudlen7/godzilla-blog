@@ -15,7 +15,11 @@ export default defineSageConfig({
     introEn:
       "I know I’ve learned something when I can explain it clearly in writing.",
   },
-  comments: { provider: "utterances", repo: "Scudlen7/godzilla-blog" },
+  comments: {
+    provider: "utterances",
+    repo: "Scudlen7/godzilla-blog",
+    theme: { dark: "github-dark" },
+  },
   socials: [
     {
       name: "github",

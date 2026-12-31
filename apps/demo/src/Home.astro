@@ -4,7 +4,7 @@ import Layout from "@sage/layouts/Layout.astro";
 import Socials from "@sage/components/Socials.astro";
 import { getAssetPath } from "@sage/utils/withBase";
 import Laurel from "./Laurel.astro";
-import "./brand.css";
+import ThemeToggle from "./ThemeToggle.astro";
 
 const locale = Astro.currentLocale ?? "zh-cn";
 const english = locale === "en";
@@ -53,6 +53,7 @@ const english = locale === "en";
       </div>
       <div class="links" data-reveal>
         <Socials rss={getAssetPath("rss.xml")} />
+        <ThemeToggle />
         <a
           lang={english ? "zh-CN" : "en"}
           href={getRelativeLocaleUrl(english ? "zh-cn" : "en")}
@@ -71,8 +72,6 @@ const english = locale === "en";
 <style>
   :global(html:has(.membrane)),
   :global(body:has(.membrane)) {
-    background: #08080a;
-    color-scheme: dark;
     overflow-y: auto;
   }
   .membrane {
@@ -83,9 +82,8 @@ const english = locale === "en";
     place-items: center;
     overflow: hidden;
     padding: 24px;
-    color: white;
+    color: var(--fg);
     font-family: var(--brand-sans), system-ui, sans-serif;
-    --accent: #f5ebd2;
   }
   canvas {
     position: absolute;
@@ -94,18 +92,21 @@ const english = locale === "en";
     height: 100%;
     pointer-events: none;
   }
+  :global([data-theme="light"]) canvas {
+    filter: invert(1) hue-rotate(180deg);
+  }
   .content {
     position: relative;
     width: 100%;
     text-align: center;
     pointer-events: none;
   }
-  .content :global(a),
+  .content :global(:is(a, button)),
   h1 span {
     pointer-events: auto;
   }
-  .content :global(a:focus-visible) {
-    outline: 2px solid #f5ebd2;
+  .content :global(:is(a, button):focus-visible) {
+    outline: 2px solid var(--accent);
     outline-offset: 4px;
   }
   .badge,
@@ -116,7 +117,7 @@ const english = locale === "en";
     display: flex;
     align-items: center;
     justify-content: center;
-    color: rgb(255 255 255 / 65%);
+    color: var(--fg-muted);
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.05em;
@@ -125,7 +126,7 @@ const english = locale === "en";
     width: 36px;
     height: 56px;
     margin-right: -12px;
-    color: rgb(255 255 255 / 40%);
+    color: var(--title-tone);
   }
   .badge svg:last-child {
     margin-right: 0;
@@ -141,16 +142,16 @@ const english = locale === "en";
     text-wrap: balance;
   }
   h1 span {
-    color: rgb(255 255 255 / 46%);
+    color: var(--title-tone);
     transition: color 500ms;
   }
   h1 span:hover {
-    color: white;
+    color: var(--fg);
   }
   .subtitle {
     max-width: 24rem;
     margin: 20px auto 0;
-    color: rgb(255 255 255 / 62%);
+    color: var(--fg-muted);
     font-size: 14px;
     line-height: 1.65;
     text-wrap: balance;
@@ -183,29 +184,30 @@ const english = locale === "en";
       transform 180ms;
   }
   .primary {
-    background: white;
-    color: #08080a;
+    background: var(--fg);
+    color: var(--bg);
   }
   .primary:hover {
-    box-shadow: 0 0 40px rgb(255 255 255 / 15%);
+    box-shadow: 0 0 40px color-mix(in srgb, var(--fg) 15%, transparent);
     transform: scale(1.02);
   }
   .primary:active {
     transform: scale(0.98);
   }
   .actions .secondary {
-    border-color: rgb(255 255 255 / 10%);
-    background: #18181b;
-    color: rgb(255 255 255 / 65%);
+    border-color: var(--border);
+    background: var(--bg-raised);
+    color: var(--fg-muted);
   }
   .actions .secondary:hover {
-    border-color: rgb(255 255 255 / 25%);
-    color: white;
+    border-color: var(--faint);
+    color: var(--fg);
   }
   .links {
     margin-top: 36px;
-    color: rgb(255 255 255 / 62%);
+    color: var(--fg-muted);
     font-size: 13px;
+    gap: 4px;
   }
   .links > a {
     display: inline-grid;
@@ -213,8 +215,8 @@ const english = locale === "en";
     padding-inline: 4px;
     place-items: center;
   }
-  .links > a:hover {
-    color: white;
+  .links > :global(:is(a, button):hover) {
+    color: var(--fg);
   }
   @media (min-width: 48rem) {
     .badge {
@@ -245,7 +247,7 @@ const english = locale === "en";
     [data-reveal]:nth-child(5) {
       animation-delay: 1020ms;
     }
-    .content:has(a:focus-visible) [data-reveal] {
+    .content:has(:focus-visible) [data-reveal] {
       animation: none;
     }
   }

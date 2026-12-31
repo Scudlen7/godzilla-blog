@@ -10,6 +10,12 @@ export default defineConfig({
   vite: {
     resolve: {
       alias: {
+        "@sage/layouts/Layout.astro": fileURLToPath(
+          new URL("./src/SiteLayout.astro", import.meta.url)
+        ),
+        "@sage/components/Header.astro": fileURLToPath(
+          new URL("./src/blog/BlogHeader.astro", import.meta.url)
+        ),
         "@sage/layouts/PostLayout.astro": fileURLToPath(
           new URL("./src/Article.astro", import.meta.url)
         ),

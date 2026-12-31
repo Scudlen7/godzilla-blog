@@ -1,4 +1,21 @@
-import { test, expect } from "@playwright/test";
+import { readdirSync } from "node:fs";
+import { test, expect, type Page } from "@playwright/test";
+
+const dark = "rgb(8, 8, 10)";
+const light = "rgb(250, 249, 246)";
+
+async function expectBackground(page: Page, color: string) {
+  for (const selector of ["html", "body"]) {
+    await expect(page.locator(selector), page.url()).toHaveCSS(
+      "background-color",
+      color
+    );
+  }
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
+    "content",
+    color
+  );
+}
 
 test("互动首页连接中英文博客和关于页面", async ({ page }) => {
   await page.goto("/");
@@ -105,11 +122,13 @@ test("网格响应指针或触摸，并遵循减少动态效果设置", async ({
   expect(await peakOpacity()).toBe(staticOpacity);
 });
 
-test("在当前页面切换中英文界面", async ({ page }) => {
+test("在当前页面切换中英文界面", async ({ page, isMobile }) => {
   await page.goto("/about/");
   await expect(page.getByRole("heading", { name: "关于" })).toBeVisible();
+  if (isMobile) await page.locator("header summary").click();
   await page.getByRole("link", { name: "English", exact: true }).click();
   await expect(page.getByRole("heading", { name: "About" })).toBeVisible();
+  if (isMobile) await page.locator("header summary").click();
   await page.getByRole("link", { name: "简体中文", exact: true }).click();
   await expect(page.getByRole("heading", { name: "关于" })).toBeVisible();
 });
@@ -141,20 +160,41 @@ test("博客目录保留主题、语言和标签入口", async ({ page, isMobile
   await expect(page).toHaveURL(/\/en\/tags\/[^/]+\/$/);
 });
 
+test("所有生成的页面都能切换深浅底色并保留选择", async ({ page }) => {
+  test.slow();
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+  const files = readdirSync(new URL("../dist/", import.meta.url), {
+    encoding: "utf8",
+    recursive: true,
+  }).filter(file => file.endsWith(".html"));
+  expect(files).toContain("index.html");
+  let color = dark;
+  for (const file of files) {
+    const route = file.replaceAll("\\", "/").replace(/index\.html$/, "");
+    await page.goto(`/${route}`, { waitUntil: "domcontentloaded" });
+    await expectBackground(page, color);
+    await page.locator("#theme-btn").click();
+    color = color === dark ? light : dark;
+    await expectBackground(page, color);
+  }
+});
+
+test("已打开的文章列表跟随其他标签页的主题选择", async ({ page, context }) => {
+  await page.goto("/posts/");
+  const blog = await context.newPage();
+  await blog.goto("/blog/");
+  await blog.locator("#theme-btn").click();
+  await expectBackground(page, light);
+  await page.locator("#theme-btn").click();
+  await expectBackground(blog, dark);
+});
+
 test("目录和正文在默认、浅色和深色模式下保持同一底色", async ({
   page,
   isMobile,
 }) => {
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
-  const dark = "rgb(8, 8, 10)";
-  const light = "rgb(250, 249, 246)";
-  const background = async (color: string) => {
-    await expect(page.locator("body")).toHaveCSS("background-color", color);
-    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
-      "content",
-      color
-    );
-  };
+  const background = (color: string) => expectBackground(page, color);
   const post = "/posts/text-to-image-prompt-tips/";
   await page.goto("/blog/");
   await background(dark);

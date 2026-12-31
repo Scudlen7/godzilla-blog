@@ -1,0 +1,21 @@
+---
+import config from "@sage/config";
+import { useTranslations } from "@sage/i18n";
+import IconSun from "@sage/assets/icons/IconSunHigh.svg";
+import IconMoon from "@sage/assets/icons/IconMoon.svg";
+
+const t = useTranslations(Astro.currentLocale ?? config.site.lang);
+---
+
+{config.features.lightAndDarkMode && (
+  <button
+    type="button"
+    id="theme-btn"
+    class="inline-grid size-11 place-items-center"
+    aria-label={t.a11y.toggleTheme}
+    title={t.a11y.toggleTheme}
+  >
+    <IconSun class="hidden size-5 dark:block" aria-hidden="true" />
+    <IconMoon class="size-5 dark:hidden" aria-hidden="true" />
+  </button>
+)}

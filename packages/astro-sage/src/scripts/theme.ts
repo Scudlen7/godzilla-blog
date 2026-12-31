@@ -3,8 +3,10 @@ const LIGHT = "light";
 const DARK = "dark";
 
 function getPreferredTheme(): string {
-  const stored = localStorage.getItem(THEME_KEY);
-  if (stored) return stored;
+  const preferred =
+    localStorage.getItem(THEME_KEY) ??
+    document.documentElement.dataset.defaultTheme;
+  if (preferred) return preferred;
   return window.matchMedia("(prefers-color-scheme: dark)").matches
     ? DARK
     : LIGHT;
@@ -62,15 +64,19 @@ document.addEventListener("astro:before-swap", event => {
   }
 });
 
-// Sync with OS-level dark/light preference changes.
+function syncTheme(): void {
+  const next = getPreferredTheme();
+  if (next === themeValue) return;
+  themeValue = next;
+  reflect();
+}
+
+window.addEventListener("storage", ({ key }) => {
+  if (key === THEME_KEY || key === null) syncTheme();
+});
+window.addEventListener("pageshow", ({ persisted }) => {
+  if (persisted) syncTheme();
+});
 window
   .matchMedia("(prefers-color-scheme: dark)")
-  .addEventListener("change", ({ matches }) => {
-    if (
-      localStorage.getItem(THEME_KEY) ||
-      document.documentElement.dataset.defaultTheme
-    )
-      return;
-    themeValue = matches ? DARK : LIGHT;
-    reflect();
-  });
+  .addEventListener("change", syncTheme);

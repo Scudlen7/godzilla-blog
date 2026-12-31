@@ -1,15 +1,13 @@
 ---
 import type { ComponentProps } from "astro/types";
 import PostLayout from "astro-sage/layouts/PostLayout.astro";
-import Footer from "@sage/components/Footer.astro";
-import BlogHeader from "./blog/BlogHeader.astro";
 import peaksUrl from "./blog/peaks.webp?url";
 import "./blog/reading.css";
 
 type Props = ComponentProps<typeof PostLayout>;
 ---
 
-<PostLayout {...Astro.props} defaultTheme="dark">
+<PostLayout {...Astro.props}>
   <Fragment slot="head">
     <link
       rel="preload"
@@ -20,7 +18,7 @@ type Props = ComponentProps<typeof PostLayout>;
     />
     <slot name="head" />
   </Fragment>
-  <BlogHeader slot="header" />
+  <slot name="header" slot="header" />
   <slot />
-  <Footer slot="footer" class="journal-footer" />
+  <slot name="footer" slot="footer" />
 </PostLayout>
