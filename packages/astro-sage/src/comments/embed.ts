@@ -54,7 +54,7 @@ export function mount(root: HTMLElement, cfg: Embed) {
   root.replaceChildren(script);
 
   // Follow the light/dark toggle without reloading the thread.
-  new MutationObserver(() => {
+  const syncTheme = () => {
     const frame = root.querySelector<HTMLIFrameElement>("iframe");
     if (!frame?.contentWindow) return;
     const message =
@@ -62,7 +62,16 @@ export function mount(root: HTMLElement, cfg: Embed) {
         ? { type: "set-theme", theme: theme() }
         : { giscus: { setConfig: { theme: theme() } } };
     frame.contentWindow.postMessage(message, ORIGIN[cfg.provider]);
-  }).observe(document.documentElement, {
+  };
+  // A theme change during lazy loading can precede the iframe's message listener.
+  root.addEventListener(
+    "load",
+    event => {
+      if (event.target instanceof HTMLIFrameElement) syncTheme();
+    },
+    { capture: true }
+  );
+  new MutationObserver(syncTheme).observe(document.documentElement, {
     attributes: true,
     attributeFilter: ["data-theme"],
   });
