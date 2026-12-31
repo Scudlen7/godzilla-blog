@@ -14,7 +14,6 @@ import BlogHeader from "./blog/BlogHeader.astro";
 import Landscape from "./blog/Landscape.astro";
 import PostRow from "./blog/PostRow.astro";
 import peaksUrl from "./blog/peaks.webp?url";
-import "./brand.css";
 
 const { site, home } = config;
 const locale = Astro.currentLocale ?? site.lang;
@@ -98,54 +97,6 @@ const github = config.socials.find(link => link.name === "github");
 </Layout>
 
 <style>
-  :global(html:has(.journal)) {
-    --bg: #08080a;
-    --fg: #f5f4f1;
-    --fg-muted: #b3b2b7;
-    --faint: #9999a1;
-    --title-tone: #89898e;
-    --border: #27272c;
-    --accent: #f5e6bc;
-    --ridge: #ebe7e0;
-    --font-heading:
-      "Playfair Display", "Noto Serif SC", "Songti SC", STSong, SimSun, serif;
-    --font-body:
-      Geist, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
-    --font-ui: var(--font-body);
-    --frame: min(1080px, 86%);
-  }
-
-  :global(html[data-theme="light"]:has(.journal)) {
-    --bg: #faf9f6;
-    --fg: #1c1d21;
-    --fg-muted: #54535a;
-    --faint: #66666b;
-    --title-tone: #77767a;
-    --border: #dddcd8;
-    --accent: #78511d;
-    --ridge: #33343a;
-  }
-
-  :global(body:has(.journal)) {
-    overflow-wrap: anywhere;
-    text-rendering: auto;
-    line-height: 1.6;
-  }
-
-  :global(body:has(.journal) ::selection) {
-    color: var(--bg);
-    background: var(--accent);
-  }
-
-  :global(body:has(.journal) :where(a, button, summary):focus-visible) {
-    outline: 2px solid var(--accent);
-    outline-offset: 4px;
-    border-radius: 2px;
-  }
-
-  :global(body:has(.journal) :is(a, button, summary):hover) {
-    color: var(--fg);
-  }
   h1,
   h2 {
     font-weight: 550;
@@ -219,36 +170,7 @@ const github = config.socials.find(link => link.name === "github");
     height: 19px;
     stroke-width: 1.5;
   }
-  :global(.journal-footer) {
-    max-width: none;
-    width: var(--frame);
-    padding-inline: 0;
-  }
-  :global(.journal-footer > div) {
-    flex-flow: row wrap;
-    border: none;
-    font-size: 13px;
-    padding: 30px 0 46px;
-    color: var(--faint);
-  }
-  :global(.journal-footer nav) {
-    gap: 24px;
-  }
-  :global(.journal-footer a) {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-  }
-  :global(.journal-footer svg) {
-    width: 18px;
-    height: 18px;
-    scale: 1;
-  }
-
   @media (max-width: 900px) {
-    :global(html:has(.journal)) {
-      --frame: 90%;
-    }
     h1 {
       font-size: 54px;
     }
@@ -257,9 +179,6 @@ const github = config.socials.find(link => link.name === "github");
     }
   }
   @media (max-width: 760px) {
-    :global(html:has(.journal)) {
-      --frame: calc(100% - 44px);
-    }
     h1 {
       font-size: 46px;
     }
@@ -295,25 +214,13 @@ const github = config.socials.find(link => link.name === "github");
     h2 span {
       font-size: 12px;
     }
-    :global(.journal-footer > div) {
-      font-size: 12px;
-    }
-    :global(.journal-footer nav) {
-      gap: 16px;
-    }
   }
   @media (max-width: 370px) {
-    :global(html:has(.journal)) {
-      --frame: calc(100% - 32px);
-    }
     h1 {
       font-size: 41px;
     }
     .lede {
       font-size: 13px;
-    }
-    :global(.journal-footer nav) {
-      gap: 10px;
     }
   }
   h1:lang(en) {
@@ -346,9 +253,6 @@ const github = config.socials.find(link => link.name === "github");
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    :global(body:has(.journal) :is(a, button, summary)) {
-      transition: color 180ms;
-    }
     .more :global(svg) {
       transition:
         transform 250ms,

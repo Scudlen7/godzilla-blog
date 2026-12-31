@@ -5,6 +5,7 @@ import katexCss from "katex/dist/katex.min.css?url";
 
 type Props = {
   title?: string;
+  defaultTheme?: "dark" | "light";
   description?: string;
   ogImage?: string;
   canonicalURL?: string;
@@ -43,7 +44,14 @@ const structuredData = {
 };
 ---
 
-<Layout {title} {description} {ogImage} {canonicalURL} ogType="article">
+<Layout
+  {title}
+  {description}
+  {ogImage}
+  {canonicalURL}
+  ogType="article"
+  defaultTheme={Astro.props.defaultTheme}
+>
   <Fragment slot="head">
     {math && <link rel="stylesheet" href={katexCss} />}
 
@@ -68,7 +76,9 @@ const structuredData = {
     <slot name="head" />
   </Fragment>
 
+  <slot name="header" />
   <slot />
+  <slot name="footer" />
 </Layout>
 
 <script>

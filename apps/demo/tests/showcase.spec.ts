@@ -140,3 +140,79 @@ test("博客目录保留主题、语言和标签入口", async ({ page, isMobile
   await page.locator('main a[href*="/tags/"]').first().click();
   await expect(page).toHaveURL(/\/en\/tags\/[^/]+\/$/);
 });
+
+test("目录和正文在默认、浅色和深色模式下保持同一底色", async ({
+  page,
+  isMobile,
+}) => {
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+  const dark = "rgb(8, 8, 10)";
+  const light = "rgb(250, 249, 246)";
+  const background = async (color: string) => {
+    await expect(page.locator("body")).toHaveCSS("background-color", color);
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
+      "content",
+      color
+    );
+  };
+  const post = "/posts/text-to-image-prompt-tips/";
+  await page.goto("/blog/");
+  await background(dark);
+  await page.locator(`main a[href="${post}"]`).click();
+  await expect(page).toHaveURL(post);
+  await background(dark);
+  await page.locator("#theme-btn").click();
+  await background(light);
+  if (isMobile) await page.locator("header summary").click();
+  await page.getByRole("link", { name: "English" }).click();
+  await expect(page).toHaveURL(`/en${post}`);
+  await background(light);
+  if (isMobile) await page.locator("header summary").click();
+  await page.getByRole("link", { name: "Blog", exact: true }).click();
+  await expect(page).toHaveURL("/en/blog/");
+  await background(light);
+  await page.locator(`main a[href="/en${post}"]`).click();
+  await background(light);
+  await page.locator("#theme-btn").click();
+  await page.reload();
+  await background(dark);
+});
+
+test("阅读页可以直接读完整段提示词并跳到指定章节", async ({
+  page,
+  isMobile,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/posts/text-to-image-prompt-tips/");
+  const prompts = page.locator('#article pre[data-language="text"]');
+  await expect(prompts.first()).toBeVisible();
+  expect(
+    await prompts.evaluateAll(blocks =>
+      blocks.every(block => block.scrollWidth <= block.clientWidth + 1)
+    )
+  ).toBe(true);
+  const toc = page.locator(isMobile ? ".toc-inline" : ".toc-rail");
+  if (isMobile) {
+    await toc.locator("summary").click();
+  } else {
+    await expect(toc.getByRole("link").first()).toHaveAttribute(
+      "aria-current",
+      "location"
+    );
+    await page
+      .locator("#article img")
+      .first()
+      .evaluate(image =>
+        image.scrollIntoView({ block: "center", behavior: "instant" })
+      );
+    await expect(toc.getByRole("link").nth(2)).toHaveAttribute(
+      "aria-current",
+      "location"
+    );
+  }
+  await toc.getByRole("link").nth(1).click();
+  await expect(page.locator("#article h2").nth(1)).toBeInViewport();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth)
+  ).toBeLessThanOrEqual(page.viewportSize()!.width);
+});

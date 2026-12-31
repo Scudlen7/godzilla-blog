@@ -1,3 +1,7 @@
+:root {
+  --brand-sans: Geist;
+}
+
 @font-face {
   font-family: Geist;
   src: url("./fonts/geist-latin.woff2") format("woff2");

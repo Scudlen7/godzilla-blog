@@ -1,4 +1,7 @@
 ---
+import { getCollection } from "astro:content";
+import { postFilter } from "@sage/utils/postFilter";
+import { stripBase, stripLocale } from "@sage/utils/withBase";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import config from "@sage/config";
 import { useTranslations } from "@sage/i18n";
@@ -8,19 +11,29 @@ import IconMoon from "@sage/assets/icons/IconMoon.svg";
 import IconMenu from "@sage/assets/icons/IconMenuDeep.svg";
 import IconX from "@sage/assets/icons/IconX.svg";
 import Laurel from "../Laurel.astro";
+import "../brand.css";
+import "./journal.css";
 
 interface Props {
-  hasSeries: boolean;
+  hasSeries?: boolean;
 }
 
 const { features, site } = config;
 const locale = Astro.currentLocale ?? site.lang;
 const english = locale === "en";
 const t = useTranslations(locale);
+const currentPath = stripLocale(stripBase(Astro.url.pathname), locale).slice(1);
+const section = currentPath.split("/")[0];
+const current = section === "blog" ? "page" : "location";
+const hasSeries =
+  Astro.props.hasSeries ??
+  (await getCollection("posts")).some(
+    post => postFilter(post) && post.data.series
+  );
 const links = [
   { path: "blog", label: english ? "Blog" : "博客" },
   { path: "posts", label: t.nav.posts },
-  ...(Astro.props.hasSeries ? [{ path: "series", label: t.nav.series }] : []),
+  ...(hasSeries ? [{ path: "series", label: t.nav.series }] : []),
   { path: "tags", label: t.nav.tags },
   ...(features.showArchives
     ? [{ path: "archives", label: t.nav.archives }]
@@ -29,7 +42,7 @@ const links = [
 ];
 const alternate = english ? "zh-cn" : "en";
 const languageLabel = english ? "简体中文" : "English";
-const languageUrl = getRelativeLocaleUrl(alternate, "blog");
+const languageUrl = getRelativeLocaleUrl(alternate, currentPath);
 ---
 
 <a
@@ -39,7 +52,7 @@ const languageUrl = getRelativeLocaleUrl(alternate, "blog");
 >
   {t.a11y.skipToContent}
 </a>
-<header class="relative z-10 mx-auto flex items-center justify-between border-b">
+<header class="journal-header relative z-10 mx-auto flex items-center justify-between border-b">
   <a
     class="brand flex items-center"
     href={getRelativeLocaleUrl(locale, "")}
@@ -56,7 +69,7 @@ const languageUrl = getRelativeLocaleUrl(alternate, "blog");
     {links.map(({ path, label }) => (
       <a
         href={getRelativeLocaleUrl(locale, path)}
-        aria-current={path === "blog" ? "page" : undefined}
+        aria-current={path === section ? current : undefined}
       >
         {label}
       </a>
@@ -105,7 +118,7 @@ const languageUrl = getRelativeLocaleUrl(alternate, "blog");
         {links.map(({ path, label }) => (
           <a
             href={getRelativeLocaleUrl(locale, path)}
-            aria-current={path === "blog" ? "page" : undefined}
+            aria-current={path === section ? current : undefined}
           >
             {label}
           </a>

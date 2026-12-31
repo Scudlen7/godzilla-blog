@@ -1,0 +1,113 @@
+html:has(.journal-header) {
+  color-scheme: dark;
+  background-color: var(--bg);
+  --bg: #08080a;
+  --bg-raised: #141416;
+  --fg: #f5f4f1;
+  --fg-muted: #b3b2b7;
+  --faint: #9999a1;
+  --title-tone: #89898e;
+  --border: #27272c;
+  --accent: #f5e6bc;
+  --ridge: #ebe7e0;
+  --sage: var(--accent);
+  --accent-fg: var(--bg);
+  --font-heading:
+    "Playfair Display", "Noto Serif SC", "Songti SC", STSong, SimSun, serif;
+  --font-body:
+    var(--brand-sans), "PingFang SC", "Microsoft YaHei", "Noto Sans SC",
+    sans-serif;
+  --font-ui: var(--font-body);
+  --frame: min(1080px, 86%);
+}
+
+html[data-theme="light"]:has(.journal-header) {
+  color-scheme: light;
+  --bg: #faf9f6;
+  --bg-raised: #f1f0ec;
+  --fg: #1c1d21;
+  --fg-muted: #54535a;
+  --faint: #66666b;
+  --title-tone: #77767a;
+  --border: #dddcd8;
+  --accent: #78511d;
+  --ridge: #33343a;
+}
+
+body:has(.journal-header) {
+  overflow-wrap: anywhere;
+  text-rendering: auto;
+  line-height: 1.6;
+}
+
+body:has(.journal-header) ::selection {
+  color: var(--bg);
+  background: var(--accent);
+}
+
+body:has(.journal-header) :where(a, button, summary):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+body:has(.journal-header) :is(a, button, summary):hover {
+  color: var(--fg);
+}
+.journal-footer {
+  max-width: none;
+  width: var(--frame);
+  padding-inline: 0;
+}
+.journal-footer > div {
+  flex-flow: row wrap;
+  border: none;
+  font-size: 13px;
+  padding: 30px 0 46px;
+  color: var(--faint);
+}
+.journal-footer nav {
+  gap: 24px;
+}
+.journal-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.journal-footer svg {
+  width: 18px;
+  height: 18px;
+  scale: 1;
+}
+
+@media (max-width: 900px) {
+  html:has(.journal-header) {
+    --frame: 90%;
+  }
+}
+@media (max-width: 760px) {
+  html:has(.journal-header) {
+    --frame: calc(100% - 44px);
+  }
+}
+@media (max-width: 620px) {
+  .journal-footer > div {
+    font-size: 12px;
+  }
+  .journal-footer nav {
+    gap: 16px;
+  }
+}
+@media (max-width: 370px) {
+  html:has(.journal-header) {
+    --frame: calc(100% - 32px);
+  }
+  .journal-footer nav {
+    gap: 10px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:has(.journal-header) :is(a, button, summary) {
+    transition: color 180ms;
+  }
+}

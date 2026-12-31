@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "astro/config";
 import astroSage from "astro-sage";
 import sageConfig from "./sage.config";
@@ -6,6 +7,15 @@ import sageConfig from "./sage.config";
 export default defineConfig({
   site: new URL(sageConfig.site.url).origin,
   base: new URL(sageConfig.site.url).pathname,
+  vite: {
+    resolve: {
+      alias: {
+        "@sage/layouts/PostLayout.astro": fileURLToPath(
+          new URL("./src/Article.astro", import.meta.url)
+        ),
+      },
+    },
+  },
   integrations: [
     astroSage(
       sageConfig,

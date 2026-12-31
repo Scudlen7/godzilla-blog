@@ -177,6 +177,8 @@ const items = headings.filter(h => h.depth >= 2 && h.depth <= 3);
       threshold: [0, 1],
     });
     headings.forEach(h => observer.observe(h));
+    // A fast jump can skip every observed heading between frames.
+    document.addEventListener("scrollend", update);
     update();
   }
   initTocSpy();

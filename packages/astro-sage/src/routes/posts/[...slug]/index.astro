@@ -121,7 +121,7 @@ const ogImage = ogImageUrl
   pubDatetime={pubDatetime}
   modDatetime={modDatetime}
 >
-  <Header />
+  <Header slot="header" />
 
   <main id="main-content" class="app-layout mt-10 sm:mt-14" data-pagefind-body>
     <div class:list={["post-grid", { "has-toc": showToc }]}>
@@ -204,7 +204,7 @@ const ogImage = ogImageUrl
       </footer>
     </div>
   </main>
-  <Footer />
+  <Footer slot="footer" />
 </PostLayout>
 
 <script>
